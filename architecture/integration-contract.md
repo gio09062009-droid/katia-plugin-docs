@@ -49,7 +49,9 @@ La aprobación del Store y la autorización del Runtime son decisiones distintas
 - La API HTTP implementa `GET /health`, `GET /v1`, `GET /v1/catalog`, `GET /v1/catalog/:pluginId` y `OPTIONS`.
 - Las rutas de catálogo son públicas y de solo lectura; solo muestran versiones aprobadas y no exponen hashes ni claves R2.
 - El catálogo valida paginación e IDs. Si no hay binding D1 o la consulta falla, responde `503 CATALOG_UNAVAILABLE`.
-- No hay autenticación ni endpoints privados de publicación, instalación o administración.
+- No hay autenticación funcional ni endpoints privados de publicación, instalación o administración.
+- Existe un wrapper de autenticación que valida claims después de recibir el resultado de un verificador inyectado. El wrapper no verifica firmas por sí solo y no está conectado a rutas.
+- Existe un inspector ZIP aislado que aplica un límite de tamaño, comprueba una firma inicial y calcula SHA-256. No descomprime, no analiza malware y no certifica la seguridad del archivo.
 - CORS usa orígenes explícitos, pero no es autenticación.
 - Existe una migración D1 inicial en `migrations/0001_initial.sql`, probada con SQLite; no se ha aplicado a una base real.
 - Existe `src/repositories/d1-plugin-repository.js`, adaptador de lectura con consultas parametrizadas, pruebas con binding simulado y métodos para Runtime y catálogo público.
@@ -60,13 +62,14 @@ La aprobación del Store y la autorización del Runtime son decisiones distintas
 
 1. El desarrollador prepara un manifiesto y lo valida con el SDK.
 2. El publicador inicia sesión mediante el proveedor de identidad que se apruebe y envía el paquete a un endpoint de publicación.
-3. El Worker valida tamaño y tipo, calcula el hash y guarda el paquete en almacenamiento privado.
-4. El Store crea una entrada `pending`; un revisor autorizado puede aprobarla o rechazarla.
-5. Una vez que D1 esté configurado y contenga registros aprobados, la API pública de catálogo podrá listarlos.
-6. Una instalación autenticada crea un registro de instalación deshabilitado o pendiente de consentimiento, vinculado al principal verificado.
-7. El usuario revisa los permisos solicitados y concede explícitamente un subconjunto.
-8. El Runtime recibe el principal interno verificado, consulta la instalación limitada a ese usuario y carga plugin, aprobación y acción de la versión/digest exactos en cada autorización.
-9. La revocación o suspensión impide nuevas autorizaciones y debe propagarse a las cachés de forma controlada.
+3. El Worker aplica límites de tamaño, valida el manifiesto, inspecciona el sobre ZIP y calcula el hash sobre los bytes recibidos.
+4. Un proceso de servidor guarda el paquete en R2 privado con una clave interna; el hash se vuelve a verificar al recuperarlo.
+5. El Store crea una entrada `pending`; un revisor autorizado puede aprobarla o rechazarla.
+6. Una vez que D1 esté configurado y contenga registros aprobados, la API pública de catálogo podrá listarlos.
+7. Una instalación autenticada crea un registro de instalación deshabilitado o pendiente de consentimiento, vinculado al principal verificado.
+8. El usuario revisa los permisos solicitados y concede explícitamente un subconjunto.
+9. El Runtime recibe el principal interno verificado, consulta la instalación limitada a ese usuario y carga plugin, aprobación y acción de la versión/digest exactos en cada autorización.
+10. La revocación o suspensión impide nuevas autorizaciones y debe propagarse a las cachés de forma controlada.
 
 Ninguno de estos pasos debe considerarse completamente disponible solo por existir componentes aislados.
 
@@ -80,6 +83,7 @@ Ninguno de estos pasos debe considerarse completamente disponible solo por exist
 - Separar identidad del usuario, aprobación editorial y consentimiento de permisos.
 - Mantener paquetes inmutables por versión.
 - Calcular y verificar hashes en el servidor.
+- La firma inicial ZIP no reemplaza un análisis completo del archivo.
 - No ejecutar código de terceros dentro del Worker principal ni del proceso de Katia AI.
 - Limitar tamaño, tiempo, memoria, red y almacenamiento para cualquier futura ejecución aislada.
 - Restringir destinos de red y evitar SSRF.
@@ -90,7 +94,8 @@ Ninguno de estos pasos debe considerarse completamente disponible solo por exist
 ## 6. Puertas antes de integración real
 
 - [ ] Proveedor de identidad aprobado y términos revisados por el titular responsable.
-- [ ] Middleware de autenticación con validación criptográfica, emisor, audiencia, expiración y rotación de claves.
+- [x] Wrapper genérico de claims probado; [ ] verificador criptográfico real del proveedor.
+- [x] Inspector ZIP básico con límite y SHA-256; [ ] análisis completo y política de paquetes.
 - [x] Migración D1 inicial y pruebas locales SQLite.
 - [x] Adaptador D1 de lectura, con consultas por propietario y versión, probado con binding simulado.
 - [x] API pública de catálogo de solo lectura, con pruebas de rutas y paginación.
@@ -110,10 +115,10 @@ Ninguno de estos pasos debe considerarse completamente disponible solo por exist
 
 1. Confirmar un proveedor de identidad adecuado para el proyecto y las condiciones de la cuenta responsable.
 2. Crear y probar un entorno de identidad aislado, sin usuarios ni datos de producción.
-3. Implementar autenticación y validación de tokens en el Worker de plugins.
+3. Implementar y revisar el verificador criptográfico real; después conectar el wrapper a rutas privadas.
 4. Crear un entorno D1 de prueba, aplicar la migración y ejecutar las pruebas de integración.
 5. Implementar operaciones de escritura con autorización y auditoría.
-6. Configurar R2 privado y verificar integridad de los paquetes.
+6. Configurar R2 privado y verificar integridad de los paquetes; añadir análisis de seguridad de archivos.
 7. Conectar el Store a datos de prueba, no a producción.
 8. Integrar el Runtime con el repositorio D1 autenticado.
 9. Ejecutar pruebas de extremo a extremo sin ejecutar código de plugins.
@@ -121,4 +126,4 @@ Ninguno de estos pasos debe considerarse completamente disponible solo por exist
 
 ## 8. Estado honesto
 
-Existen contratos, pruebas, una migración SQL, adaptadores aislados y rutas de lectura pública. Sin embargo, no hay autenticación funcional, base D1 conectada, catálogo con datos reales, instalación, descarga, ejecución segura ni conexión con Katia AI. Esta distinción debe mantenerse en los README y en cualquier comunicación del proyecto.
+Existen contratos, pruebas, una migración SQL, adaptadores aislados, un wrapper de claims, un inspector ZIP básico y rutas de lectura pública. Sin embargo, no hay verificador de identidad real, base D1 conectada, catálogo con datos reales, publicación, instalación, descarga, ejecución segura ni conexión con Katia AI. Esta distinción debe mantenerse en los README y en cualquier comunicación del proyecto.
