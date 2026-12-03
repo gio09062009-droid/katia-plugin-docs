@@ -131,7 +131,7 @@ paths:
   /v1/private/installations:
     post:
       operationId: installPluginVersion
-      summary: Install an approved version with explicit consent
+      summary: Register an approved version with explicit consent (disabled by default)
       requestBody:
         required: true
         content:
@@ -150,7 +150,7 @@ paths:
                   items: { type: string, maxLength: 128 }
                 consent: { type: boolean, const: true }
       responses:
-        "201": { description: Installation enabled }
+        "201": { description: Installation created in disabled state; activation is not performed }
         "400": { description: Consent or request invalid }
         "401": { description: Authentication required }
         "409": { description: Version not approved or installation conflict }
