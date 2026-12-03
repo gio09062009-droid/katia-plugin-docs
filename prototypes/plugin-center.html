@@ -55,8 +55,9 @@ main{max-width:1080px;margin:auto;padding:24px 18px 70px}.top{display:flex;align
      const desc = document.createElement("p"); desc.textContent = safeText(entry.description, "Sin descripción disponible.");
      const meta = document.createElement("div"); meta.className = "meta";
      const version = document.createElement("span"); version.textContent = "v" + safeText(entry.version, "—");
+     const publisher = document.createElement("span"); publisher.textContent = safeText(entry.publisher?.displayName, "Publicador no disponible");
      const badge = document.createElement("span"); badge.className = "pill"; badge.textContent = "Aprobado";
-     meta.append(version, badge); card.append(icon, title, desc, meta); catalog.append(card);
+     meta.append(version, publisher, badge); card.append(icon, title, desc, meta); catalog.append(card);
    }
    count.textContent = entries.length + " extensiones aprobadas";
  };
