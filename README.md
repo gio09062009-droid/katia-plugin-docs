@@ -13,6 +13,7 @@ Documentación de arquitectura y contratos del ecosistema de plugins de Katia.
 - [Decisión de ejecución aislada](architecture/execution-runtime-decision.md)
 - [Contrato HTTP privado v1](api/private-api-v1.md)
 - [OpenAPI v1](api/openapi-v1.yaml)
+- [Revisión interna de seguridad en dos pasadas](security/two-pass-review-m026-m037.md)
 
 ## Repositorios relacionados
 
