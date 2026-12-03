@@ -4,7 +4,7 @@ Documentación de arquitectura y contratos del ecosistema de plugins de Katia.
 
 ## Estado
 
-**Misión 013 — evaluación preliminar de proveedor de identidad.** Se comparan opciones gratuitas sin crear cuentas ni activar integraciones. El mapa de integración sigue siendo diseño; no existe conexión de producción.
+**Misión 020 — alineación de contratos.** Se actualizaron los documentos para reflejar el adaptador D1 aislado, el modelo de datos y las comprobaciones por usuario y versión. El sistema todavía no está integrado ni conectado a producción.
 
 ## Documentos
 
@@ -14,10 +14,10 @@ Documentación de arquitectura y contratos del ecosistema de plugins de Katia.
 ## Repositorios relacionados
 
 - `katia-plugin-sdk`: contrato `katia.plugin/v1` y validador de manifiestos.
-- `katia-plugin-runtime`: política de permisos y puerta de autorización aislada.
-- `katia-plugin-store`: contrato `katia.store/v1` y ciclo de revisión del catálogo.
-- `katia-plugins-worker`: Worker de fundación con rutas de diagnóstico y contratos de seguridad/autenticación.
+- `katia-plugin-runtime`: política de permisos y puerta de autorización con identidad y versión exacta.
+- `katia-plugin-store`: contratos de catálogo y solicitud de publicación.
+- `katia-plugins-worker`: API de diagnóstico, migración D1 y adaptador de lectura aislado.
 
 ## Advertencia
 
-El ecosistema sigue en desarrollo. Los contratos documentados no significan que exista autenticación, almacenamiento, descarga o ejecución integrada. No usar con plugins reales ni datos privados hasta completar las pruebas de integración y seguridad.
+El ecosistema sigue en desarrollo. Existen contratos y componentes aislados, pero no hay autenticación funcional, catálogo operativo, instalación, descarga ni ejecución integrada. No usar con plugins reales ni datos privados hasta completar las pruebas de integración y seguridad.
