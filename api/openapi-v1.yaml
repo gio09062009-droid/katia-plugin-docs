@@ -13,6 +13,7 @@ security:
 paths:
   /v1/catalog:
     get:
+      operationId: listApprovedPlugins
       summary: List approved public plugin versions
       description: Read-only public catalog. Returns only approved entries and never exposes private object keys or installation data. Requires the Worker D1 binding.
       security: []
@@ -29,6 +30,7 @@ paths:
         "503": { description: Catalog database unavailable }
   /v1/catalog/{pluginId}:
     get:
+      operationId: getApprovedPlugin
       summary: Read latest approved public plugin version
       description: Read-only public detail. Does not expose private object keys, package hashes, or installation data. Requires the Worker D1 binding.
       security: []
@@ -41,6 +43,7 @@ paths:
         "503": { description: Catalog database unavailable }
   /v1/private/submissions:
     post:
+      operationId: createPluginSubmission
       summary: Create a private plugin draft
       description: Raw ZIP body. Manifest is supplied as base64url-encoded JSON in X-Katia-Manifest. X-Katia-Publisher-Name is a public display label only, not publisher identity. The authenticated token determines the publisher subject. Server derives digest, size, and object key.
       parameters:
@@ -76,6 +79,7 @@ paths:
           description: Private API or storage unavailable
   /v1/private/submissions/{pluginId}/{version}/submit:
     post:
+      operationId: submitPluginForReview
       summary: Submit an owned draft for review
       parameters:
         - $ref: "#/components/parameters/pluginId"
@@ -100,6 +104,7 @@ paths:
         "503": { description: D1 unavailable }
   /v1/private/reviews:
     post:
+      operationId: reviewPluginVersion
       summary: Decide a pending plugin version
       description: Reviewer authorization is checked server-side against the D1 reviewers allowlist. No role is accepted from the client.
       requestBody:
@@ -125,6 +130,7 @@ paths:
         "503": { description: D1 unavailable }
   /v1/private/installations:
     post:
+      operationId: installPluginVersion
       summary: Install an approved version with explicit consent
       requestBody:
         required: true
@@ -151,6 +157,7 @@ paths:
         "503": { description: D1 unavailable }
   /v1/private/installations/{pluginId}:
     delete:
+      operationId: revokePluginInstallation
       summary: Revoke an owned installation
       parameters:
         - $ref: "#/components/parameters/pluginId"
