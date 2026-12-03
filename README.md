@@ -9,7 +9,8 @@ Documentación de arquitectura y contratos del ecosistema de plugins de Katia.
 ## Documentos
 
 - [Mapa de integración](architecture/integration-contract.md)
-- [Evaluación de proveedor de identidad](security/auth-provider-evaluation.md)\n- [Decisión de ejecución aislada](architecture/execution-runtime-decision.md)
+- [Evaluación de proveedor de identidad](security/auth-provider-evaluation.md)
+- [Decisión de ejecución aislada](architecture/execution-runtime-decision.md)
 
 ## Repositorios relacionados
 
