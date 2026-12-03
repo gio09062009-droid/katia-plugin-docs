@@ -43,20 +43,20 @@ La aprobación del Store y la autorización del Runtime son decisiones distintas
   - `getApproval({ pluginId, version, packageSha256 })`
   - `getAction({ pluginId, version, actionId })`
 - La instalación debe incluir `ownerIssuer`, `ownerSubject`, `version` y `hash`; la puerta comprueba la propiedad y usa esa versión/digest para evitar mezclar versiones.
-- Los errores o registros ausentes deben terminar en denegación.
+- Los errores o registros ausentes deben terminar en denegación. Cuando autoriza, la puerta devuelve además la versión exacta y el SHA-256 del paquete autorizado. El dispatcher del Runtime exige esos valores y solo después llama a un adaptador externo; limita y sanea entrada/salida JSON. Ese dispatcher no es un sandbox y nunca carga ni evalúa código de plugins.
 
 ### Worker y persistencia
 - La API HTTP implementa `GET /health`, `GET /v1`, `GET /v1/catalog`, `GET /v1/catalog/:pluginId` y `OPTIONS`.
 - Las rutas de catálogo son públicas y de solo lectura; solo muestran versiones aprobadas y no exponen hashes ni claves R2.
 - El catálogo valida paginación e IDs. Si no hay binding D1 o la consulta falla, responde `503 CATALOG_UNAVAILABLE`.
-- No hay autenticación funcional ni endpoints privados de publicación, instalación o administración.
-- Existe un wrapper de autenticación que valida claims después de recibir el resultado de un verificador inyectado. El wrapper no verifica firmas por sí solo y no está conectado a rutas.
-- Existe un inspector ZIP aislado que aplica un límite de tamaño, comprueba una firma inicial y calcula SHA-256. No descomprime, no analiza malware y no certifica la seguridad del archivo.
+- No hay autenticación de proveedor configurada ni endpoints privados HTTP de publicación, instalación o administración. Sí existen componentes de repositorio D1 aislados para borradores, transición a revisión, decisiones de revisores, instalación con consentimiento y revocación; no están conectados a rutas ni a una base real.
+- Existe un wrapper de autenticación y un verificador genérico JWKS/RS256 con composición probada. No se ha seleccionado proveedor, emisor, audiencia ni endpoint JWKS reales; no está conectado a rutas privadas.
+- Existe un inspector ZIP básico, una prevalidación que combina el validador de manifiestos inyectado y un adaptador R2 create-only. El adaptador verifica de nuevo bytes/hash/clave antes de escribir. No descomprime, no analiza malware y no certifica la seguridad del archivo; el binding R2 no está configurado.
 - CORS usa orígenes explícitos, pero no es autenticación.
-- Existe una migración D1 inicial en `migrations/0001_initial.sql`, probada con SQLite; no se ha aplicado a una base real.
+- Existen migraciones D1 `0001_initial.sql` y `0002_reviewers.sql`, probadas con SQLite; no se han aplicado a una base real. La lista de revisores comienza vacía.
 - Existe `src/repositories/d1-plugin-repository.js`, adaptador de lectura con consultas parametrizadas, pruebas con binding simulado y métodos para Runtime y catálogo público.
-- El adaptador está conectado a las rutas de catálogo, pero no existe todavía un binding D1 real.
-- R2 tampoco está configurado; las claves de objeto solo están previstas en el modelo.
+- El adaptador de lectura está conectado a las rutas públicas de catálogo, pero no existe todavía un binding D1 real. Los adaptadores de escritura/revisión/instalación son módulos aislados y no están conectados a rutas.
+- R2 tampoco está configurado; existe un adaptador privado con clave derivada y escritura create-only, pero no hay bucket ni binding real.
 
 ## 4. Flujo previsto, aún no implementado
 
@@ -100,13 +100,13 @@ Ninguno de estos pasos debe considerarse completamente disponible solo por exist
 - [x] Adaptador D1 de lectura, con consultas por propietario y versión, probado con binding simulado.
 - [x] API pública de catálogo de solo lectura, con pruebas de rutas y paginación.
 - [ ] Crear binding y base D1 solo en entorno de pruebas, aplicar migración y probar contra D1 real.
-- [ ] Adaptador de escritura para publicación, revisión, instalación y revocación con autorización de servidor.
-- [ ] Configurar R2 privado y comprobar hash del objeto subido/descargado.
+- [x] Adaptadores D1 aislados para borradores, revisión, instalación con consentimiento y revocación; [ ] integrar rutas y probar contra D1 real.
+- [x] Adaptador R2 create-only con comprobación de bytes/hash; [ ] crear binding R2 privado y probar con objetos de prueba.
 - [ ] Autenticación y autorización por recurso en el Worker HTTP.
-- [ ] Flujo explícito de consentimiento y revocación.
+- [x] Lógica de consentimiento/revocación en repositorio D1; [ ] interfaz de consentimiento y rutas HTTP.
 - [ ] Pruebas de integración de extremo a extremo en entorno desechable.
 - [ ] Pruebas negativas de identidad, propiedad, permisos, IDs, versiones, hashes y estados.
-- [ ] Límites de recursos y aislamiento para ejecución.
+- [x] Dispatcher de acciones versionado y con límites JSON; [ ] proveedor sandbox real, límites de CPU/memoria/tiempo/red y revisión independiente.
 - [ ] Auditoría y respuesta ante incidentes.
 - [ ] Revisión de seguridad independiente.
 - [ ] Plan de despliegue y rollback separado de Katia AI.
@@ -126,4 +126,4 @@ Ninguno de estos pasos debe considerarse completamente disponible solo por exist
 
 ## 8. Estado honesto
 
-Existen contratos, pruebas, una migración SQL, adaptadores aislados, un wrapper de claims, un inspector ZIP básico y rutas de lectura pública. Sin embargo, no hay verificador de identidad real, base D1 conectada, catálogo con datos reales, publicación, instalación, descarga, ejecución segura ni conexión con Katia AI. Esta distinción debe mantenerse en los README y en cualquier comunicación del proyecto.
+Existen contratos, pruebas, una migración SQL, adaptadores aislados, un wrapper de claims, un inspector ZIP básico y rutas de lectura pública. Sin embargo, no hay proveedor de identidad real configurado, base D1 conectada, catálogo con datos reales, endpoints de publicación/instalación, descarga ni conexión con Katia AI. La lógica de repositorio para revisión, consentimiento y revocación existe pero no está desplegada. La ejecución de plugins permanece deshabilitada: el dispatcher no es un sandbox y Dynamic Workers requiere Workers Paid. Esta distinción debe mantenerse en los README y en cualquier comunicación del proyecto.
