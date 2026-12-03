@@ -26,6 +26,10 @@ jobs:
 
       - name: Parse prototype JavaScript and check API contract references
         run: |
+          if [ ! -f prototypes/plugin-center.html ]; then
+            echo "Plugin Center prototype is not in this branch yet; skipping prototype-only checks."
+            exit 0
+          fi
           node --input-type=module <<'NODE'
           import { readFileSync } from 'node:fs';
           import { Script } from 'node:vm';
