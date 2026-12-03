@@ -4,7 +4,11 @@ Documentación de arquitectura y contratos del ecosistema de plugins de Katia.
 
 ## Estado
 
-**Misión 034 — decisión de ejecución aislada.** El ecosistema ya tiene adaptadores aislados para publicación en borrador, revisión, instalación con consentimiento y revocación, además de prevalidación de paquetes y almacenamiento R2 create-only. No hay proveedor de identidad real ni D1/R2 conectado. Los handlers privados están cableados en el Worker, pero devuelven 503 hasta que exista toda la configuración confiable. La ejecución de plugins permanece deshabilitada porque no hay sandbox desplegado y la opción candidata Dynamic Workers requiere Workers Paid.
+**Misión 038 — conciliación del estado real.** El Worker tiene catálogo público y handlers privados conectados en el código. Las rutas privadas permanecen desactivadas con respuesta 503 mientras no existan los bindings D1/R2 y la configuración de identidad JWKS requeridos. No hay recursos reales conectados ni despliegue del Worker.
+
+Los repositorios contienen contratos, validadores, adaptadores y pruebas locales para publicación en borrador, revisión, instalación con consentimiento y revocación. No hay interfaz de consentimiento ni administración de revisores, rate limiting aplicado, integración end-to-end contra servicios reales ni conexión con Katia AI.
+
+La ejecución de plugins permanece deshabilitada: el dispatcher del Runtime no es un sandbox ni ejecuta código de terceros.
 
 ## Documentos
 
@@ -18,10 +22,10 @@ Documentación de arquitectura y contratos del ecosistema de plugins de Katia.
 ## Repositorios relacionados
 
 - `katia-plugin-sdk`: contrato `katia.plugin/v1` y validador de manifiestos.
-- `katia-plugin-runtime`: política de permisos y puerta de autorización con identidad y versión exacta.
+- `katia-plugin-runtime`: política de permisos y puerta de autorización con identidad y versión exacta; dispatcher sin sandbox.
 - `katia-plugin-store`: contratos de catálogo y solicitud de publicación.
-- `katia-plugins-worker`: API de diagnóstico y catálogo público, migración D1, adaptador de lectura y utilidades de seguridad aisladas.
+- `katia-plugins-worker`: API de diagnóstico y catálogo público, handlers privados cableados pero no activados, migraciones D1 y adaptadores D1/R2.
 
 ## Advertencia
 
-El ecosistema sigue en desarrollo. Existen contratos, pruebas y componentes aislados, pero no hay autenticación de proveedor configurada, base D1 conectada, endpoints HTTP privados ni conexión con Katia AI. La lógica de repositorio para revisión/consentimiento existe, pero la ejecución de plugins sigue deshabilitada. No usar con plugins reales ni datos privados hasta completar las pruebas de integración y seguridad.
+El ecosistema sigue en desarrollo y no es un marketplace operativo. No hay proveedor de identidad, D1 o R2 reales configurados, no hay interfaz web integrada, y no se ha desplegado en Katia AI. No usar con plugins reales ni datos privados hasta completar staging, pruebas end-to-end, controles operativos y revisión independiente. No habilitar ejecución de plugins sin un sandbox aprobado.
