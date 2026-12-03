@@ -15,7 +15,7 @@ Este documento establece los límites entre los componentes del ecosistema. Es u
 
 La aprobación del Store y la autorización del Runtime son decisiones distintas. Un plugin publicado no tiene permiso automático para actuar.
 
-## 3. Contratos actuales
+## 3. Contratos y componentes disponibles
 
 ### SDK
 - Versión: `katia.plugin/v1`.
@@ -27,25 +27,32 @@ La aprobación del Store y la autorización del Runtime son decisiones distintas
 
 ### Store
 - Versión de entrada: `katia.store/v1`.
-- La entrada contiene el manifiesto, datos de publicador, metadatos del paquete y estado de revisión.
+- Registro de catálogo: `schemas/catalog-entry.v1.schema.json`.
+- Solicitud del publicador: `schemas/publisher-submission.v1.schema.json`.
+- El cliente solo envía el manifiesto; identidad del publicador, digest, tamaño y estado de revisión se derivan en el servidor.
 - El estado `approved` solo puede ser asignado por un proceso confiable del servidor.
-- El hash se calcula en el servidor a partir del archivo recibido.
-- El esquema actual valida la estructura del registro; la autorización de transiciones de revisión debe imponerse en el backend.
+- Los esquemas validan estructura; la autorización de transiciones de revisión debe imponerse en el backend.
 
 ### Runtime
 - La política pura compara instalación, plugin, aprobación y permisos de acción.
 - La puerta aislada recibe un principal interno con `issuer` y `subject`, además de `pluginId` y `actionId`.
 - Ese principal solo puede ser creado por middleware de autenticación del lado servidor después de verificar una credencial; nunca debe copiarse desde el cuerpo, query o cabeceras controladas por el cliente.
-- El repositorio debe buscar la instalación con `getInstallation({ issuer, subject, pluginId })` y devolver registros autenticados.
-- La instalación debe incluir `ownerIssuer` y `ownerSubject`; la puerta comprueba que coincidan con el principal.
+- La puerta carga primero la instalación con `getInstallation({ issuer, subject, pluginId })`.
+- Después carga plugin, aprobación y acción usando la versión exacta y el digest de esa instalación:
+  - `getPlugin({ pluginId, version })`
+  - `getApproval({ pluginId, version, packageSha256 })`
+  - `getAction({ pluginId, version, actionId })`
+- La instalación debe incluir `ownerIssuer`, `ownerSubject`, `version` y `hash`; la puerta comprueba la propiedad y usa esa versión/digest para evitar mezclar versiones.
 - Los errores o registros ausentes deben terminar en denegación.
-- Este contrato no significa que ya exista un adaptador de persistencia ni middleware de identidad.
 
-### Worker
-- La versión actual solo ofrece `GET /health`, `GET /v1` y `OPTIONS`.
+### Worker y persistencia
+- La API HTTP actual solo ofrece `GET /health`, `GET /v1` y `OPTIONS`.
 - No hay autenticación ni endpoints privados.
 - CORS usa orígenes explícitos, pero no es autenticación.
-- No hay todavía persistencia D1 ni almacenamiento R2 conectado.
+- Existe una migración D1 inicial en `migrations/0001_initial.sql`, probada con SQLite; no se ha aplicado a una base real.
+- Existe `src/repositories/d1-plugin-repository.js`, adaptador de lectura aislado que usa consultas parametrizadas y se prueba con un binding simulado.
+- El adaptador no está conectado a rutas HTTP ni a un binding D1 real.
+- R2 tampoco está configurado; las claves de objeto solo están previstas en el modelo.
 
 ## 4. Flujo previsto, aún no implementado
 
@@ -56,10 +63,10 @@ La aprobación del Store y la autorización del Runtime son decisiones distintas
 5. El catálogo público muestra solo versiones aprobadas.
 6. Una instalación autenticada crea un registro de instalación deshabilitado o pendiente de consentimiento, vinculado al principal verificado.
 7. El usuario revisa los permisos solicitados y concede explícitamente un subconjunto.
-8. El Runtime recibe el principal interno verificado, consulta la instalación limitada a ese usuario y verifica versión, hash, aprobación y permisos en cada acción.
+8. El Runtime recibe el principal interno verificado, consulta la instalación limitada a ese usuario y carga plugin, aprobación y acción de la versión/digest exactos en cada autorización.
 9. La revocación o suspensión impide nuevas autorizaciones y debe propagarse a las cachés de forma controlada.
 
-Ninguno de estos pasos debe considerarse disponible solo por existir este documento.
+Ninguno de estos pasos debe considerarse disponible solo por existir estos componentes aislados.
 
 ## 5. Reglas de seguridad obligatorias
 
@@ -67,6 +74,7 @@ Ninguno de estos pasos debe considerarse disponible solo por existir este docume
 - No confiar en IDs, roles, estados, permisos ni hashes enviados por el cliente.
 - No aceptar `principal`, `issuer`, `subject` ni `ownerId` desde datos controlados por el cliente como prueba de identidad.
 - Limitar cada instalación y consulta al usuario autenticado.
+- Consultar cada versión por su identidad inmutable y digest.
 - Separar identidad del usuario, aprobación editorial y consentimiento de permisos.
 - Mantener paquetes inmutables por versión.
 - Calcular y verificar hashes en el servidor.
@@ -81,12 +89,14 @@ Ninguno de estos pasos debe considerarse disponible solo por existir este docume
 
 - [ ] Proveedor de identidad aprobado y términos revisados por el titular responsable.
 - [ ] Middleware de autenticación con validación criptográfica, emisor, audiencia, expiración y rotación de claves.
-- [ ] Adaptador de persistencia con consultas limitadas al principal autenticado.
-- [ ] Migraciones y controles de acceso para los registros.
-- [ ] Verificación de digest y firma con claves de confianza.
-- [ ] Autenticación y autorización por recurso en el Worker.
+- [x] Migración D1 inicial y pruebas locales SQLite.
+- [x] Adaptador D1 de lectura, con consultas por propietario y versión, probado con binding simulado.
+- [ ] Crear binding y base D1 solo en entorno de pruebas, aplicar migración y probar contra D1 real.
+- [ ] Adaptador de escritura para publicación, revisión, instalación y revocación con autorización de servidor.
+- [ ] Configurar R2 privado y comprobar hash del objeto subido/descargado.
+- [ ] Autenticación y autorización por recurso en el Worker HTTP.
 - [ ] Flujo explícito de consentimiento y revocación.
-- [ ] Pruebas de integración en entorno desechable.
+- [ ] Pruebas de integración de extremo a extremo en entorno desechable.
 - [ ] Pruebas negativas de identidad, propiedad, permisos, IDs, versiones, hashes y estados.
 - [ ] Límites de recursos y aislamiento para ejecución.
 - [ ] Auditoría y respuesta ante incidentes.
@@ -98,12 +108,14 @@ Ninguno de estos pasos debe considerarse disponible solo por existir este docume
 1. Confirmar un proveedor de identidad adecuado para el proyecto y las condiciones de la cuenta responsable.
 2. Crear y probar un entorno de identidad aislado, sin usuarios ni datos de producción.
 3. Implementar autenticación y validación de tokens en el Worker de plugins.
-4. Implementar el adaptador de persistencia con consultas por `issuer`, `subject` y recurso.
-5. Conectar el Store a datos de prueba, no a producción.
-6. Integrar el Runtime con un repositorio de pruebas autenticado.
-7. Ejecutar pruebas de extremo a extremo sin ejecutar código de plugins.
-8. Diseñar el aislamiento de ejecución como proyecto separado y revisarlo antes de habilitarlo.
+4. Crear un entorno D1 de prueba, aplicar la migración y ejecutar las pruebas de integración.
+5. Implementar operaciones de escritura con autorización y auditoría.
+6. Configurar R2 privado y verificar integridad de los paquetes.
+7. Conectar el Store a datos de prueba, no a producción.
+8. Integrar el Runtime con el repositorio D1 autenticado.
+9. Ejecutar pruebas de extremo a extremo sin ejecutar código de plugins.
+10. Diseñar el aislamiento de ejecución como proyecto separado y revisarlo antes de habilitarlo.
 
 ## 8. Estado honesto
 
-Existen contratos y componentes aislados, pero no un sistema integrado. No hay autenticación funcional, instalación real de plugins, catálogo operativo, ejecución segura ni conexión con Katia AI. Esta distinción debe mantenerse en los README y en cualquier comunicación del proyecto.
+Existen contratos, pruebas, una migración SQL y adaptadores aislados, pero no un sistema integrado. No hay autenticación funcional, instalación real de plugins, catálogo operativo, ejecución segura ni conexión con Katia AI. Esta distinción debe mantenerse en los README y en cualquier comunicación del proyecto.
