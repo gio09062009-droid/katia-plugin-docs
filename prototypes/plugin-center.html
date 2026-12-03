@@ -20,7 +20,7 @@ main{max-width:1080px;margin:auto;padding:24px 18px 70px}.top{display:flex;align
 <main>
 <header class="top"><div class="brand"><div class="logo">💜</div><div><h1>Katia Plugins</h1><p>Centro de extensiones de Katia AI</p></div></div><span class="tag">Vista previa · M039</span></header>
 <section class="hero"><div class="eyebrow">Un ecosistema, muchas posibilidades</div><h2>Extendé lo que Katia puede hacer.</h2><p>Explorá extensiones publicadas y revisadas. La instalación y ejecución permanecerán deshabilitadas hasta que los controles de seguridad estén completos.</p></section>
-<section class="panel" aria-labelledby="apiTitle"><div class="statusline"><i class="dot" id="dot"></i><strong id="apiTitle">Catálogo sin comprobar</strong><span id="apiMessage">Conectá el endpoint público para consultar extensiones aprobadas.</span></div><div class="toolbar"><input id="apiBase" aria-label="URL base de la API" value="https://katia-plugins.gio09062009.workers.dev" spellcheck="false"><button id="connect">Comprobar catálogo</button><button id="reset" class="secondary">Restablecer</button></div></section>
+<section class="panel" aria-labelledby="apiTitle"><div class="statusline"><i class="dot" id="dot"></i><strong id="apiTitle">Catálogo sin comprobar</strong><span id="apiMessage">Conectá el endpoint público para consultar extensiones aprobadas.</span></div><div class="toolbar"><input id="apiBase" aria-label="URL base de la API" value="" placeholder="https://tu-worker-de-plugins.workers.dev" spellcheck="false"><button id="connect">Comprobar catálogo</button><button id="reset" class="secondary">Restablecer</button></div></section>
 <div class="sectionhead"><div><h3>Extensiones disponibles</h3><p id="count">Todavía no se consultó el catálogo.</p></div></div>
 <section class="grid" id="catalog" aria-live="polite"><div class="empty">El catálogo aparecerá aquí cuando el servicio esté configurado.</div></section>
 <section class="panel warning"><h3>🔒 Instalación protegida</h3><p>Esta vista previa no instala ni ejecuta plugins. Antes de habilitarlo se necesitan identidad verificada, permisos explícitos, revisión de publicadores, almacenamiento privado, protección contra abuso y un entorno de ejecución aislado aprobado.</p></section>
@@ -28,7 +28,7 @@ main{max-width:1080px;margin:auto;padding:24px 18px 70px}.top{display:flex;align
 </main>
 <script>
 (() => {
- const DEFAULT_API = "https://katia-plugins.gio09062009.workers.dev";
+ const DEFAULT_API = "";
  const input = document.getElementById("apiBase");
  const connect = document.getElementById("connect");
  const reset = document.getElementById("reset");
@@ -62,7 +62,7 @@ main{max-width:1080px;margin:auto;padding:24px 18px 70px}.top{display:flex;align
  };
  const check = async () => {
    let base;
-   try { base = new URL(input.value.trim()); } catch { setStatus("URL no válida","Ingresá una URL HTTPS válida.","#ff9b9b"); return; }
+   try { base = new URL(input.value.trim()); } catch { setStatus("URL no válida","Ingresá la URL real del Worker de plugins; no se preconfigura ningún host ficticio.","#ff9b9b"); return; }
    if (base.protocol !== "https:") { setStatus("Conexión bloqueada","Solo se permiten endpoints HTTPS.","#ff9b9b"); return; }
    connect.disabled = true; setStatus("Consultando catálogo","Esperando respuesta del Worker…","#ffd28a");
    try {
