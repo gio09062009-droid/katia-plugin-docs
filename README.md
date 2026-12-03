@@ -4,12 +4,12 @@ Documentación de arquitectura y contratos del ecosistema de plugins de Katia.
 
 ## Estado
 
-**Misión 025 — inspección básica de paquetes.** El Worker ya incluye un inspector ZIP limitado y cálculo SHA-256, además del catálogo público de solo lectura. Estos componentes siguen aislados: no hay proveedor de identidad configurado, base D1 conectada ni almacenamiento R2 operativo.
+**Misión 034 — decisión de ejecución aislada.** El ecosistema ya tiene adaptadores aislados para publicación en borrador, revisión, instalación con consentimiento y revocación, además de prevalidación de paquetes y almacenamiento R2 create-only. No hay proveedor de identidad real, D1/R2 conectado ni rutas privadas. La ejecución de plugins permanece deshabilitada porque no hay sandbox desplegado y la opción candidata Dynamic Workers requiere Workers Paid.
 
 ## Documentos
 
 - [Mapa de integración](architecture/integration-contract.md)
-- [Evaluación de proveedor de identidad](security/auth-provider-evaluation.md)
+- [Evaluación de proveedor de identidad](security/auth-provider-evaluation.md)\n- [Decisión de ejecución aislada](architecture/execution-runtime-decision.md)
 
 ## Repositorios relacionados
 
@@ -20,4 +20,4 @@ Documentación de arquitectura y contratos del ecosistema de plugins de Katia.
 
 ## Advertencia
 
-El ecosistema sigue en desarrollo. Existen contratos, pruebas y componentes aislados, pero no hay autenticación funcional, base D1 conectada, publicación, instalación, descarga ni ejecución integrada. No usar con plugins reales ni datos privados hasta completar las pruebas de integración y seguridad.
+El ecosistema sigue en desarrollo. Existen contratos, pruebas y componentes aislados, pero no hay autenticación de proveedor configurada, base D1 conectada, endpoints HTTP privados ni conexión con Katia AI. La lógica de repositorio para revisión/consentimiento existe, pero la ejecución de plugins sigue deshabilitada. No usar con plugins reales ni datos privados hasta completar las pruebas de integración y seguridad.
