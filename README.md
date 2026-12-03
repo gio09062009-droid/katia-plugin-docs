@@ -28,7 +28,7 @@ La ejecución de plugins permanece deshabilitada: el dispatcher del Runtime no e
 
 ## Advertencia
 
-El ecosistema sigue en desarrollo y no es un marketplace operativo. No hay proveedor de identidad, D1 o R2 reales configurados, no hay interfaz web integrada, y no se ha desplegado en Katia AI. No usar con plugins reales ni datos privados hasta completar staging, pruebas end-to-end, controles operativos y revisión independiente. No habilitar ejecución de plugins sin un sandbox aprobado.
+El ecosistema sigue en desarrollo y no es un marketplace operativo. No hay proveedor de identidad, D1 o R2 reales configurados ni despliegue del Worker. Katia AI ya contiene una interfaz de catálogo público de solo lectura, pero todavía no está conectada a un Worker de Plugins operativo. No usar con plugins reales ni datos privados hasta completar staging, pruebas end-to-end, controles operativos y revisión independiente. No habilitar ejecución de plugins sin un sandbox aprobado.
 
 
 ## Vista previa del centro de plugins
