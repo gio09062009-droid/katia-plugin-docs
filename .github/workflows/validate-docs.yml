@@ -31,15 +31,15 @@ jobs:
           import { Script } from 'node:vm';
 
           const html = readFileSync('prototypes/plugin-center.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+          const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
           if (scripts.length !== 1) {
-            throw new Error(`Expected exactly one inline script; found ${scripts.length}.`);
+            throw new Error(\`Expected exactly one inline script; found \${scripts.length}.\`);
           }
           new Script(scripts[0][1], { filename: 'plugin-center.inline.js' });
 
           const spec = readFileSync('api/openapi-v1.yaml', 'utf8');
           for (const route of ['/v1/catalog:', '/v1/catalog/{pluginId}:']) {
-            if (!spec.includes(route)) throw new Error(`OpenAPI contract is missing ${route}`);
+            if (!spec.includes(route)) throw new Error(\`OpenAPI contract is missing \${route}\`);
           }
           if (!html.includes('/v1/catalog?limit=50&offset=0')) {
             throw new Error('Prototype catalog request no longer matches the documented list route.');
