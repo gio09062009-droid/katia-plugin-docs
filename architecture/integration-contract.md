@@ -10,7 +10,7 @@ Este documento establece los límites entre los componentes del ecosistema. Es u
 |---|---|---|
 | SDK | Validar metadatos `katia.plugin/v1` y ayudar al desarrollador | Conceder permisos, autenticar autores o ejecutar código |
 | Store | Mostrar versiones revisadas y conservar metadatos del catálogo | Decidir permisos de ejecución en el cliente |
-| Worker | En el futuro, exponer API autenticada, validar solicitudes y acceder a servicios | Ejecutar código arbitrario dentro del contexto principal |
+| Worker | Exponer API de diagnóstico y lectura pública; en el futuro, API autenticada de publicación e instalaciones | Ejecutar código arbitrario dentro del contexto principal |
 | Runtime | Cargar registros confiables y autorizar cada acción con identidad del usuario | Confiar en datos aportados directamente por el navegador |
 
 La aprobación del Store y la autorización del Runtime son decisiones distintas. Un plugin publicado no tiene permiso automático para actuar.
@@ -46,12 +46,14 @@ La aprobación del Store y la autorización del Runtime son decisiones distintas
 - Los errores o registros ausentes deben terminar en denegación.
 
 ### Worker y persistencia
-- La API HTTP actual solo ofrece `GET /health`, `GET /v1` y `OPTIONS`.
-- No hay autenticación ni endpoints privados.
+- La API HTTP implementa `GET /health`, `GET /v1`, `GET /v1/catalog`, `GET /v1/catalog/:pluginId` y `OPTIONS`.
+- Las rutas de catálogo son públicas y de solo lectura; solo muestran versiones aprobadas y no exponen hashes ni claves R2.
+- El catálogo valida paginación e IDs. Si no hay binding D1 o la consulta falla, responde `503 CATALOG_UNAVAILABLE`.
+- No hay autenticación ni endpoints privados de publicación, instalación o administración.
 - CORS usa orígenes explícitos, pero no es autenticación.
 - Existe una migración D1 inicial en `migrations/0001_initial.sql`, probada con SQLite; no se ha aplicado a una base real.
-- Existe `src/repositories/d1-plugin-repository.js`, adaptador de lectura aislado que usa consultas parametrizadas y se prueba con un binding simulado.
-- El adaptador no está conectado a rutas HTTP ni a un binding D1 real.
+- Existe `src/repositories/d1-plugin-repository.js`, adaptador de lectura con consultas parametrizadas, pruebas con binding simulado y métodos para Runtime y catálogo público.
+- El adaptador está conectado a las rutas de catálogo, pero no existe todavía un binding D1 real.
 - R2 tampoco está configurado; las claves de objeto solo están previstas en el modelo.
 
 ## 4. Flujo previsto, aún no implementado
@@ -60,13 +62,13 @@ La aprobación del Store y la autorización del Runtime son decisiones distintas
 2. El publicador inicia sesión mediante el proveedor de identidad que se apruebe y envía el paquete a un endpoint de publicación.
 3. El Worker valida tamaño y tipo, calcula el hash y guarda el paquete en almacenamiento privado.
 4. El Store crea una entrada `pending`; un revisor autorizado puede aprobarla o rechazarla.
-5. El catálogo público muestra solo versiones aprobadas.
+5. Una vez que D1 esté configurado y contenga registros aprobados, la API pública de catálogo podrá listarlos.
 6. Una instalación autenticada crea un registro de instalación deshabilitado o pendiente de consentimiento, vinculado al principal verificado.
 7. El usuario revisa los permisos solicitados y concede explícitamente un subconjunto.
 8. El Runtime recibe el principal interno verificado, consulta la instalación limitada a ese usuario y carga plugin, aprobación y acción de la versión/digest exactos en cada autorización.
 9. La revocación o suspensión impide nuevas autorizaciones y debe propagarse a las cachés de forma controlada.
 
-Ninguno de estos pasos debe considerarse disponible solo por existir estos componentes aislados.
+Ninguno de estos pasos debe considerarse completamente disponible solo por existir componentes aislados.
 
 ## 5. Reglas de seguridad obligatorias
 
@@ -91,6 +93,7 @@ Ninguno de estos pasos debe considerarse disponible solo por existir estos compo
 - [ ] Middleware de autenticación con validación criptográfica, emisor, audiencia, expiración y rotación de claves.
 - [x] Migración D1 inicial y pruebas locales SQLite.
 - [x] Adaptador D1 de lectura, con consultas por propietario y versión, probado con binding simulado.
+- [x] API pública de catálogo de solo lectura, con pruebas de rutas y paginación.
 - [ ] Crear binding y base D1 solo en entorno de pruebas, aplicar migración y probar contra D1 real.
 - [ ] Adaptador de escritura para publicación, revisión, instalación y revocación con autorización de servidor.
 - [ ] Configurar R2 privado y comprobar hash del objeto subido/descargado.
@@ -118,4 +121,4 @@ Ninguno de estos pasos debe considerarse disponible solo por existir estos compo
 
 ## 8. Estado honesto
 
-Existen contratos, pruebas, una migración SQL y adaptadores aislados, pero no un sistema integrado. No hay autenticación funcional, instalación real de plugins, catálogo operativo, ejecución segura ni conexión con Katia AI. Esta distinción debe mantenerse en los README y en cualquier comunicación del proyecto.
+Existen contratos, pruebas, una migración SQL, adaptadores aislados y rutas de lectura pública. Sin embargo, no hay autenticación funcional, base D1 conectada, catálogo con datos reales, instalación, descarga, ejecución segura ni conexión con Katia AI. Esta distinción debe mantenerse en los README y en cualquier comunicación del proyecto.
