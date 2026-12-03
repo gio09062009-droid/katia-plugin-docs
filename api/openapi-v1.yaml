@@ -1,0 +1,150 @@
+openapi: 3.1.0
+info:
+  title: Katia Plugin API
+  version: 1.0.0
+  description: Private plugin lifecycle handlers. Routes remain unavailable until trusted identity, D1, and R2 configuration exists.
+servers:
+  - url: https://{worker-host}
+    variables:
+      worker-host:
+        default: worker.example
+security:
+  - bearerAuth: []
+paths:
+  /v1/private/submissions:
+    post:
+      summary: Create a private plugin draft
+      description: Raw ZIP body. Manifest is supplied as base64url-encoded JSON in X-Katia-Manifest. Server derives digest, size, and object key.
+      parameters:
+        - in: header
+          name: X-Katia-Manifest
+          required: true
+          schema: { type: string, maxLength: 49152 }
+        - in: header
+          name: X-Katia-Publisher-Name
+          required: true
+          schema: { type: string, maxLength: 100 }
+      requestBody:
+        required: true
+        content:
+          application/zip:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "201":
+          description: Draft created
+        "400":
+          description: Invalid manifest or publisher name
+        "401":
+          description: Authentication required
+        "409":
+          description: Package storage or submission conflict
+        "413":
+          description: Package exceeds 50 MiB
+        "415":
+          description: Unsupported media type
+        "503":
+          description: Private API or storage unavailable
+  /v1/private/submissions/{pluginId}/{version}/submit:
+    post:
+      summary: Submit an owned draft for review
+      parameters:
+        - $ref: "#/components/parameters/pluginId"
+        - $ref: "#/components/parameters/version"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [packageSha256]
+              properties:
+                packageSha256:
+                  type: string
+                  pattern: "^[a-f0-9]{64}$"
+      responses:
+        "200": { description: Draft moved to pending review }
+        "400": { description: Invalid request }
+        "401": { description: Authentication required }
+        "409": { description: Draft unavailable or not owned }
+        "503": { description: D1 unavailable }
+  /v1/private/reviews:
+    post:
+      summary: Decide a pending plugin version
+      description: Reviewer authorization is checked server-side against the D1 reviewers allowlist. No role is accepted from the client.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [pluginId, version, packageSha256, decision]
+              properties:
+                pluginId: { type: string, maxLength: 128 }
+                version: { type: string, maxLength: 64 }
+                packageSha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+                decision:
+                  type: string
+                  enum: [approved, rejected, suspended]
+      responses:
+        "200": { description: Review decision recorded }
+        "400": { description: Invalid decision }
+        "401": { description: Authentication required }
+        "403": { description: Not an authorized reviewer or version not pending }
+        "503": { description: D1 unavailable }
+  /v1/private/installations:
+    post:
+      summary: Install an approved version with explicit consent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [pluginId, version, grantedPermissions, consent]
+              properties:
+                pluginId: { type: string, maxLength: 128 }
+                version: { type: string, maxLength: 64 }
+                grantedPermissions:
+                  type: array
+                  maxItems: 100
+                  uniqueItems: true
+                  items: { type: string, maxLength: 128 }
+                consent: { type: boolean, const: true }
+      responses:
+        "201": { description: Installation enabled }
+        "400": { description: Consent or request invalid }
+        "401": { description: Authentication required }
+        "409": { description: Version not approved or installation conflict }
+        "503": { description: D1 unavailable }
+  /v1/private/installations/{pluginId}:
+    delete:
+      summary: Revoke an owned installation
+      parameters:
+        - $ref: "#/components/parameters/pluginId"
+      responses:
+        "200": { description: Installation disabled and grants cleared }
+        "401": { description: Authentication required }
+        "404": { description: No active owned installation }
+        "503": { description: D1 unavailable }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    pluginId:
+      in: path
+      name: pluginId
+      required: true
+      schema: { type: string, maxLength: 128 }
+    version:
+      in: path
+      name: version
+      required: true
+      schema: { type: string, maxLength: 64 }
