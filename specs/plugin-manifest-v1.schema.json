@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gio09062009-droid.github.io/katia-plugin-docs/specs/plugin-manifest-v1.schema.json",
+  "title": "Katia Plugin Manifest v1",
+  "description": "Proposed canonical signed manifest contract for the Katia Plugin Ecosystem.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "pluginId", "version", "packageDigest", "permissions"],
+  "properties": {
+    "schema": { "const": 1 },
+    "pluginId": {
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*)+$"
+    },
+    "version": {
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-((?:0|[1-9][0-9]*|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$"
+    },
+    "packageDigest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "permissions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "maxLength": 128,
+        "pattern": "^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*)+$"
+      }
+    },
+    "actions": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "requiredPermissions"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$"
+          },
+          "requiredPermissions": {
+            "type": "array",
+            "maxItems": 32,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*)+$"
+            }
+          }
+        }
+      }
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": ".*\\S.*"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 500
+    }
+  }
+}
