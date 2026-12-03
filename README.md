@@ -4,7 +4,7 @@ Documentación de arquitectura y contratos del ecosistema de plugins de Katia.
 
 ## Estado
 
-**Misión 022 — catálogo público de solo lectura.** El Worker ya contiene rutas para consultar metadatos de plugins aprobados, pero necesitan una base D1 conectada para devolver datos reales. No hay autenticación, publicación, instalación ni conexión con producción.
+**Misión 025 — inspección básica de paquetes.** El Worker ya incluye un inspector ZIP limitado y cálculo SHA-256, además del catálogo público de solo lectura. Estos componentes siguen aislados: no hay proveedor de identidad configurado, base D1 conectada ni almacenamiento R2 operativo.
 
 ## Documentos
 
@@ -16,7 +16,7 @@ Documentación de arquitectura y contratos del ecosistema de plugins de Katia.
 - `katia-plugin-sdk`: contrato `katia.plugin/v1` y validador de manifiestos.
 - `katia-plugin-runtime`: política de permisos y puerta de autorización con identidad y versión exacta.
 - `katia-plugin-store`: contratos de catálogo y solicitud de publicación.
-- `katia-plugins-worker`: API de diagnóstico y catálogo público, migración D1 y adaptador de lectura.
+- `katia-plugins-worker`: API de diagnóstico y catálogo público, migración D1, adaptador de lectura y utilidades de seguridad aisladas.
 
 ## Advertencia
 
