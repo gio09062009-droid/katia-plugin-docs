@@ -6,7 +6,7 @@ Documentación de arquitectura y contratos del ecosistema de plugins de Katia.
 
 **Misión 038 — conciliación del estado real.** El Worker tiene catálogo público y handlers privados conectados en el código. Las rutas privadas permanecen desactivadas con respuesta 503 mientras no existan los bindings D1/R2 y la configuración de identidad JWKS requeridos. No hay recursos reales conectados ni despliegue del Worker.
 
-Los repositorios contienen contratos, validadores, adaptadores y pruebas locales para publicación en borrador, revisión, instalación con consentimiento y revocación. No hay interfaz de consentimiento ni administración de revisores, rate limiting aplicado, integración end-to-end contra servicios reales ni conexión con Katia AI.
+Los repositorios contienen contratos, validadores, adaptadores y pruebas locales para publicación en borrador, revisión, instalación con consentimiento y revocación. Katia AI integra una vista de catálogo público de solo lectura, pero todavía no hay interfaz de consentimiento ni administración de revisores, rate limiting aplicado o integración end-to-end contra servicios reales.
 
 La ejecución de plugins permanece deshabilitada: el dispatcher del Runtime no es un sandbox ni ejecuta código de terceros.
 
