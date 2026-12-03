@@ -4,13 +4,15 @@ Documentación de arquitectura y contratos del ecosistema de plugins de Katia.
 
 ## Estado
 
-**Misión 034 — decisión de ejecución aislada.** El ecosistema ya tiene adaptadores aislados para publicación en borrador, revisión, instalación con consentimiento y revocación, además de prevalidación de paquetes y almacenamiento R2 create-only. No hay proveedor de identidad real, D1/R2 conectado ni rutas privadas. La ejecución de plugins permanece deshabilitada porque no hay sandbox desplegado y la opción candidata Dynamic Workers requiere Workers Paid.
+**Misión 034 — decisión de ejecución aislada.** El ecosistema ya tiene adaptadores aislados para publicación en borrador, revisión, instalación con consentimiento y revocación, además de prevalidación de paquetes y almacenamiento R2 create-only. No hay proveedor de identidad real ni D1/R2 conectado. Los handlers privados están cableados en el Worker, pero devuelven 503 hasta que exista toda la configuración confiable. La ejecución de plugins permanece deshabilitada porque no hay sandbox desplegado y la opción candidata Dynamic Workers requiere Workers Paid.
 
 ## Documentos
 
 - [Mapa de integración](architecture/integration-contract.md)
 - [Evaluación de proveedor de identidad](security/auth-provider-evaluation.md)
 - [Decisión de ejecución aislada](architecture/execution-runtime-decision.md)
+- [Contrato HTTP privado v1](api/private-api-v1.md)
+- [OpenAPI v1](api/openapi-v1.yaml)
 
 ## Repositorios relacionados
 
