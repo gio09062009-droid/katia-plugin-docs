@@ -1,0 +1,48 @@
+name: Validate documentation and prototype
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate OpenAPI contract
+        run: npx --yes @redocly/cli lint api/openapi-v1.yaml
+
+      - name: Parse prototype JavaScript and check API contract references
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          import { Script } from 'node:vm';
+
+          const html = readFileSync('prototypes/plugin-center.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+          if (scripts.length !== 1) {
+            throw new Error(`Expected exactly one inline script; found ${scripts.length}.`);
+          }
+          new Script(scripts[0][1], { filename: 'plugin-center.inline.js' });
+
+          const spec = readFileSync('api/openapi-v1.yaml', 'utf8');
+          for (const route of ['/v1/catalog:', '/v1/catalog/{pluginId}:']) {
+            if (!spec.includes(route)) throw new Error(`OpenAPI contract is missing ${route}`);
+          }
+          if (!html.includes('/v1/catalog?limit=50&offset=0')) {
+            throw new Error('Prototype catalog request no longer matches the documented list route.');
+          }
+          console.log('Prototype JavaScript parses and catalog route references are present.');
+          NODE
