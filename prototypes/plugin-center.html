@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12091f">
+<title>Katia Plugins · Centro de extensiones</title>
+<style>
+:root{color-scheme:dark;--bg:#10091a;--panel:#1c102b;--panel2:#241438;--line:#70449a66;--purple:#b66cff;--pink:#ec8acb;--text:#f6edff;--muted:#b9a5cc;--good:#8ee5b4;--warn:#ffd28a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#542c7c 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1080px;margin:auto;padding:24px 18px 70px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:8px 0 20px}.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,#c084fc,#792ac1);font-size:25px;box-shadow:0 0 32px #a855f755}.brand h1{margin:0;font-size:20px}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.tag{border:1px solid var(--line);padding:7px 11px;border-radius:999px;color:var(--muted);font-size:12px}
+.hero{padding:42px 0 26px}.eyebrow{color:var(--pink);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.hero h2{font-size:clamp(30px,6vw,48px);line-height:1.08;max-width:700px;margin:12px 0}.hero p{color:var(--muted);max-width:650px;margin:0}
+.panel{background:linear-gradient(145deg,#241438dd,#160d22);border:1px solid var(--line);border-radius:20px;padding:18px;margin:18px 0;box-shadow:0 18px 50px #0002}.statusline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dot{width:9px;height:9px;border-radius:50%;background:var(--warn);box-shadow:0 0 12px currentColor}.statusline strong{font-size:14px}.statusline span{color:var(--muted);font-size:12px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.toolbar input{flex:1;min-width:220px;background:#10091a;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text)}button{border:1px solid #b66cff77;background:#8c45c6;color:white;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer}button.secondary{background:transparent;color:var(--text)}button:disabled{opacity:.45;cursor:not-allowed}
+.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:28px 0 12px}.sectionhead h3{margin:0;font-size:20px}.sectionhead p{margin:0;color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.plugin{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px;min-height:170px;display:flex;flex-direction:column}.plugin .emoji{font-size:26px}.plugin h4{margin:10px 0 4px;font-size:16px}.plugin p{margin:0;color:var(--muted);font-size:13px;flex:1}.meta{display:flex;justify-content:space-between;align-items:center;margin-top:16px;color:var(--muted);font-size:11px}.pill{border:1px solid #8ee5b455;color:var(--good);border-radius:99px;padding:4px 8px}.empty{grid-column:1/-1;text-align:center;padding:35px 16px;color:var(--muted);border:1px dashed var(--line);border-radius:16px}.warning{border-color:#ffd28a55}.warning h3{margin:0 0 7px;color:var(--warn);font-size:15px}.warning p{margin:0;color:var(--muted);font-size:13px}.foot{color:#907ba5;text-align:center;font-size:11px;margin-top:35px}
+@media(max-width:600px){main{padding:16px 13px 48px}.top{align-items:flex-start}.tag{font-size:10px}.hero{padding-top:32px}.panel{padding:14px}.sectionhead{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div class="brand"><div class="logo">💜</div><div><h1>Katia Plugins</h1><p>Centro de extensiones de Katia AI</p></div></div><span class="tag">Vista previa · M039</span></header>
+<section class="hero"><div class="eyebrow">Un ecosistema, muchas posibilidades</div><h2>Extendé lo que Katia puede hacer.</h2><p>Explorá extensiones publicadas y revisadas. La instalación y ejecución permanecerán deshabilitadas hasta que los controles de seguridad estén completos.</p></section>
+<section class="panel" aria-labelledby="apiTitle"><div class="statusline"><i class="dot" id="dot"></i><strong id="apiTitle">Catálogo sin comprobar</strong><span id="apiMessage">Conectá el endpoint público para consultar extensiones aprobadas.</span></div><div class="toolbar"><input id="apiBase" aria-label="URL base de la API" value="https://katia-plugins.gio09062009.workers.dev" spellcheck="false"><button id="connect">Comprobar catálogo</button><button id="reset" class="secondary">Restablecer</button></div></section>
+<div class="sectionhead"><div><h3>Extensiones disponibles</h3><p id="count">Todavía no se consultó el catálogo.</p></div></div>
+<section class="grid" id="catalog" aria-live="polite"><div class="empty">El catálogo aparecerá aquí cuando el servicio esté configurado.</div></section>
+<section class="panel warning"><h3>🔒 Instalación protegida</h3><p>Esta vista previa no instala ni ejecuta plugins. Antes de habilitarlo se necesitan identidad verificada, permisos explícitos, revisión de publicadores, almacenamiento privado, protección contra abuso y un entorno de ejecución aislado aprobado.</p></section>
+<p class="foot">Katia Plugins · Vista previa independiente · No modifica la instalación principal de Katia AI.</p>
+</main>
+<script>
+(() => {
+ const DEFAULT_API = "https://katia-plugins.gio09062009.workers.dev";
+ const input = document.getElementById("apiBase");
+ const connect = document.getElementById("connect");
+ const reset = document.getElementById("reset");
+ const status = document.getElementById("apiTitle");
+ const message = document.getElementById("apiMessage");
+ const dot = document.getElementById("dot");
+ const catalog = document.getElementById("catalog");
+ const count = document.getElementById("count");
+ const safeText = (value, fallback) => typeof value === "string" && value.trim() ? value.trim() : fallback;
+ const setStatus = (title, detail, color) => {
+   status.textContent = title; message.textContent = detail; dot.style.background = color;
+ };
+ const render = (entries) => {
+   catalog.replaceChildren();
+   if (!entries.length) {
+     const empty = document.createElement("div"); empty.className = "empty";
+     empty.textContent = "No hay extensiones aprobadas para mostrar.";
+     catalog.append(empty); count.textContent = "0 extensiones aprobadas"; return;
+   }
+   for (const entry of entries) {
+     const card = document.createElement("article"); card.className = "plugin";
+     const icon = document.createElement("div"); icon.className = "emoji"; icon.textContent = "🧩";
+     const title = document.createElement("h4"); title.textContent = safeText(entry.name, safeText(entry.pluginId, "Extensión"));
+     const desc = document.createElement("p"); desc.textContent = safeText(entry.description, "Sin descripción disponible.");
+     const meta = document.createElement("div"); meta.className = "meta";
+     const version = document.createElement("span"); version.textContent = "v" + safeText(entry.version, "—");
+     const badge = document.createElement("span"); badge.className = "pill"; badge.textContent = "Aprobado";
+     meta.append(version, badge); card.append(icon, title, desc, meta); catalog.append(card);
+   }
+   count.textContent = entries.length + " extensiones aprobadas";
+ };
+ const check = async () => {
+   let base;
+   try { base = new URL(input.value.trim()); } catch { setStatus("URL no válida","Ingresá una URL HTTPS válida.","#ff9b9b"); return; }
+   if (base.protocol !== "https:") { setStatus("Conexión bloqueada","Solo se permiten endpoints HTTPS.","#ff9b9b"); return; }
+   connect.disabled = true; setStatus("Consultando catálogo","Esperando respuesta del Worker…","#ffd28a");
+   try {
+     const response = await fetch(new URL("/v1/catalog?limit=50&offset=0", base), {method:"GET",headers:{Accept:"application/json"},cache:"no-store"});
+     const body = await response.json();
+     if (!response.ok) throw new Error(body?.error?.message || "El catálogo respondió con HTTP " + response.status);
+     if (!Array.isArray(body.data)) throw new Error("La respuesta no tiene el formato esperado.");
+     render(body.data); setStatus("Catálogo conectado","Se recibieron únicamente entradas públicas aprobadas.","#8ee5b4");
+   } catch (error) {
+     render([]); setStatus("Catálogo no disponible",safeText(error.message,"No se pudo conectar.") + " No se habilitó ninguna función privada.","#ff9b9b");
+   } finally { connect.disabled = false; }
+ };
+ connect.addEventListener("click", check);
+ reset.addEventListener("click", () => { input.value = DEFAULT_API; render([]); setStatus("Catálogo sin comprobar","Conectá el endpoint público para consultar extensiones aprobadas.","#ffd28a"); });
+})();
+</script>
+</body>
+</html>
