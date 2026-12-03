@@ -11,10 +11,38 @@ servers:
 security:
   - bearerAuth: []
 paths:
+  /v1/catalog:
+    get:
+      summary: List approved public plugin versions
+      description: Read-only public catalog. Returns only approved entries and never exposes private object keys or installation data. Requires the Worker D1 binding.
+      security: []
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - in: query
+          name: offset
+          schema: { type: integer, minimum: 0, maximum: 10000, default: 0 }
+      responses:
+        "200": { description: Approved catalog page }
+        "400": { description: Invalid pagination parameters }
+        "503": { description: Catalog database unavailable }
+  /v1/catalog/{pluginId}:
+    get:
+      summary: Read latest approved public plugin version
+      description: Read-only public detail. Does not expose private object keys, package hashes, or installation data. Requires the Worker D1 binding.
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/pluginId"
+      responses:
+        "200": { description: Approved plugin detail }
+        "400": { description: Invalid plugin identifier }
+        "404": { description: No approved plugin found }
+        "503": { description: Catalog database unavailable }
   /v1/private/submissions:
     post:
       summary: Create a private plugin draft
-      description: Raw ZIP body. Manifest is supplied as base64url-encoded JSON in X-Katia-Manifest. Server derives digest, size, and object key.
+      description: Raw ZIP body. Manifest is supplied as base64url-encoded JSON in X-Katia-Manifest. X-Katia-Publisher-Name is a public display label only, not publisher identity. The authenticated token determines the publisher subject. Server derives digest, size, and object key.
       parameters:
         - in: header
           name: X-Katia-Manifest
