@@ -1,7 +1,5 @@
 # Katia Plugin Manifest v1
 
-<badge>Proposed canonical contract</badge>
-
 ## Status and compatibility
 
 This specification consolidates the proposed Runtime validator contract. It is a versioned contract proposal, not evidence that the Store, SDK, Worker, or deployed D1 services already implement it. Adoption requires reviewed changes in each repository and compatibility tests.
