@@ -25,6 +25,17 @@ La aprobación del Store y la autorización del Runtime son decisiones distintas
 - Garantía: validación estructural y coherencia entre permisos declarados y requeridos por acciones.
 - No garantiza: identidad, integridad criptográfica ni seguridad del código.
 
+### Compatibilidad del Worker GitHub legado
+
+El ecosistema tiene dos implementaciones de Worker y no deben confundirse:
+
+- `katia-extensions-skills-api` es el Worker legado desplegado y conectado al catálogo de solo lectura de Katia AI.
+- `katia-plugins-worker` es el Worker nuevo, independiente, que consume el contrato canónico `katia.plugin/v1` y requiere D1/R2/identidad configurados.
+
+El formato histórico `manifest_version: "1.0"` pertenece al importador legado. La rama de desarrollo del PR #2 en `katia-extensions` añade un adaptador de compatibilidad para aceptar `apiVersion: "katia.plugin/v1"`: valida permisos por acción, usa `instructions.md` en la raíz como instrucciones declarativas y normaliza acciones sin transporte explícito a GET/read. No ejecuta código de repositorios ni permite destinos de red definidos por el manifiesto.
+
+**Estado:** este adaptador está en una rama/PR de desarrollo; el Worker desplegado no lo tiene hasta que el cambio sea revisado, fusionado y desplegado de forma independiente. No declarar compatibilidad de producción antes de comprobar la versión desplegada.
+
 ### Store
 - Versión de entrada: `katia.store/v1`.
 - Registro de catálogo: `schemas/catalog-entry.v1.schema.json`.
